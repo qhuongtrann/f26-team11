@@ -18,7 +18,7 @@
     1. Create/modify customer profile - Register as a customer and request items to be fulfilled by the provider.
     2. View available services - Browse through different stores and items in said stores.
     3. Subscribe to available services - Subscribe for a weekly, bi-weekly, or monthly fulfillment of items if its a reoccuring necessity, such as, groceries.
-    4. Write reviews for subscribed services - Leave Feedback on the speed, efficiency, providers, and overall efficiency of the system.
+    4. Write reviews for provided services - Leave Feedback on the speed, efficiency, providers, and overall efficiency of the system.
 2. Provider (the user with the provider role):
     1. Create/modify/remove provider profile - .
     2. Create services - .
