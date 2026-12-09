@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.ResponseBody;
+
 
 import com.example.ErrandRunner.entity.provider.ErrandTask;
 import com.example.ErrandRunner.entity.provider.ErrandTaskService;
@@ -47,6 +49,10 @@ public class ReviewController {
         model.addAttribute("blocked", reviewService.problemWith(task));
         return "customer/review-form";
     }
+@ResponseBody
+public String showReviewForm() {
+    return "REVIEW CONTROLLER WORKS";
+}
 
     @PostMapping("/create")
     public String createReview(@RequestParam Long taskId,
