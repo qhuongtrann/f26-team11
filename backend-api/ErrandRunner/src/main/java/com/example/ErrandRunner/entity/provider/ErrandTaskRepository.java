@@ -10,5 +10,7 @@ public interface ErrandTaskRepository extends JpaRepository<ErrandTask, Long>
 
     List<ErrandTask> findByStatusIgnoreCase(String status);
 
+    List<ErrandTask> findByCustomer_CustomerIdOrderByTaskIdDesc(Long customerId);
+}
     List<ErrandTask> findByProviderProviderId(Long providerId);
 }

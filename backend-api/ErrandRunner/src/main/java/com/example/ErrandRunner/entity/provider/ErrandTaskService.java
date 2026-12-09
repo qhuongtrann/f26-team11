@@ -4,52 +4,58 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.example.ErrandRunner.entity.customer.Customer;
+import com.example.ErrandRunner.entity.customer.CustomerNotFoundException;
+import com.example.ErrandRunner.entity.customer.CustomerRepository;
+import com.example.ErrandRunner.exception.InvalidRequestException;
+
 @Service
 public class ErrandTaskService {
 
+    public static final String OPEN = "Open";
+    public static final String CANCELLED = "Cancelled";
+
     private final ErrandTaskRepository taskRepository;
     private final ProviderRepository providerRepository;
+    private final CustomerRepository customerRepository;
 
-    public ErrandTaskService(ErrandTaskRepository taskRepository, ProviderRepository providerRepository) 
+    public ErrandTaskService(ErrandTaskRepository taskRepository,
+                             ProviderRepository providerRepository,
+                             CustomerRepository customerRepository)
     {
-
         this.taskRepository = taskRepository;
         this.providerRepository = providerRepository;
+        this.customerRepository = customerRepository;
     }
 
-    public List<ErrandTask> search(String category, String status) 
+    public List<ErrandTask> search(String category, String status)
     {
+        if (category != null)
+        {
+            return taskRepository.findByCategoryIgnoreCase(category);
+        }
 
-        if (category != null) 
-            {
-                return taskRepository.findByCategoryIgnoreCase(category);
-            }
-
-        if (status != null) 
-            {
-                return taskRepository.findByStatusIgnoreCase(status);
-            }
-
+        if (status != null)
+        {
+            return taskRepository.findByStatusIgnoreCase(status);
+        }
 
         return taskRepository.findAll();
     }
 
-    public ErrandTask findById(Long id) 
+    public ErrandTask findById(Long id)
     {
-
         return taskRepository.findById(id)
                              .orElseThrow(() -> new TaskNotFoundException(id));
     }
 
-    public ErrandTask create(ErrandTask task) 
+    public ErrandTask create(ErrandTask task)
     {
-
         return taskRepository.save(task);
     }
 
-    public ErrandTask update(Long id, ErrandTask updated) 
+    public ErrandTask update(Long id, ErrandTask updated)
     {
-
         ErrandTask existing = findById(id);
 
         existing.setTitle(updated.getTitle());
@@ -63,17 +69,15 @@ public class ErrandTaskService {
         return taskRepository.save(existing);
     }
 
-    public void delete(Long id) 
+    public void delete(Long id)
     {
-
         findById(id);
 
         taskRepository.deleteById(id);
     }
 
-    public ErrandTask claimTask(Long taskId, Long providerId) 
+    public ErrandTask claimTask(Long taskId, Long providerId)
     {
-
         ErrandTask task = findById(taskId);
 
         if (!"OPEN".equalsIgnoreCase(task.getStatus())) 
