@@ -144,16 +144,16 @@
           <div class="col-lg-4">
             <ul class="navbar-nav list-unstyled d-flex flex-row gap-3 gap-lg-4 justify-content-center justify-content-lg-end flex-wrap align-items-center mb-0 fw-bold text-uppercase text-dark px-lg-3">
               <li class="nav-item active">
-                <a href="index.html" class="nav-link">Home</a>
+                <a href="/" class="nav-link">Home</a>
               </li>
               <li class="nav-item">
                 <a href="index.html" class="nav-link">How It Works</a>
               </li>
               <li class="nav-item">
-                <a href="index.html" class="nav-link">Browse Errands</a>
+                <a href="/orders" class="nav-link">My Orders</a>
               </li>
               <li class="nav-item">
-                <a href="index.html" class="nav-link">Post Task</a>
+                <a href="/orders/new" class="nav-link">Post Task</a>
               </li>
             </ul>
           </div>
@@ -161,7 +161,7 @@
           <div class="col-sm-8 col-lg-1 d-flex gap-5 align-items-center justify-content-center justify-content-sm-end">
             <ul class="d-flex justify-content-end list-unstyled m-0">
               <li>
-                <a href="#" class="p-2 mx-1" title="User Profile">
+                <a href="/customers/new" class="p-2 mx-1" title="Create a profile">
                   <svg width="24" height="24"><use xlink:href="#user"></use></svg>
                 </a>
               </li>
@@ -185,9 +185,11 @@
               <p class="fs-4 text-light">Connect with trusted neighborhood runners for grocery delivery, package pickups, and custom tasks.</p>
               
               <div class="d-flex gap-3">
-  <a href="customer-request.html" class="btn btn-primary text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">
+  <a href="/orders/new" class="btn btn-primary text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">
     Post an Errand
   </a>
+
+  <a href="/customers/new" class="btn btn-outline-light text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">Create a Profile</a>
 
   <!-- Updated link to lead to the runner registration page -->
   <a href="../../provider/runner-register.html" class="btn btn-dark text-uppercase fs-6 rounded-pill px-4 py-3 mt-3">
@@ -539,7 +541,7 @@
                 <p>Sign up now to connect with neighborhood runners instantly.</p>
               </div>
               <div class="col-md-5 p-3">
-                <form>
+                <form action="/customers/new" method="get">
                   <div class="mb-3">
                     <label for="name" class="form-label d-none">Name</label>
                     <input type="text"
@@ -692,13 +694,13 @@
                   <a href="#" class="nav-link">Browse Tasks</a>
                 </li>
                 <li class="menu-item">
-                  <a href="#" class="nav-link">Post Errand</a>
+                  <a href="/orders/new" class="nav-link">Post Errand</a>
                 </li>
                 <li class="menu-item">
                   <a href="#" class="nav-link">Become a Runner</a>
                 </li>
                 <li class="menu-item">
-                  <a href="#" class="nav-link">Track Order</a>
+                  <a href="/orders" class="nav-link">Track Order</a>
                 </li>
               </ul>
             </div>

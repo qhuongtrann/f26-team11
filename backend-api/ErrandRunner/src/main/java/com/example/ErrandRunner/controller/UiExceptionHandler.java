@@ -11,6 +11,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.example.ErrandRunner.entity.customer.CustomerNotFoundException;
 import com.example.ErrandRunner.entity.provider.ProviderNotFoundException;
 import com.example.ErrandRunner.entity.provider.TaskNotFoundException;
+import com.example.ErrandRunner.exception.InvalidRequestException;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -28,6 +29,14 @@ public class UiExceptionHandler {
     public String notFound(RuntimeException e, Model model, HttpServletResponse response) {
         response.setStatus(HttpServletResponse.SC_NOT_FOUND);
         model.addAttribute("title", "Not found");
+        model.addAttribute("message", e.getMessage());
+        return "error";
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public String invalid(InvalidRequestException e, Model model, HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        model.addAttribute("title", "We couldn't do that");
         model.addAttribute("message", e.getMessage());
         return "error";
     }

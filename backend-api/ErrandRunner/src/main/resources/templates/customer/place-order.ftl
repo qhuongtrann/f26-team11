@@ -11,12 +11,15 @@
     <h2>Place an Order</h2>
     <p class="text-muted">Tell us what you need done and a runner can claim it.</p>
 
+    <#if success??>
+        <div class="alert alert-success">${success}</div>
+    </#if>
     <#if error??>
         <div class="alert alert-danger">${error}</div>
     </#if>
 
     <#if customers?size == 0>
-        <div class="alert alert-info">There are no customer accounts yet, so an order can't be placed.</div>
+        <div class="alert alert-info">There are no customer profiles yet. <a href="/customers/new">Create one</a> to place an order.</div>
     <#else>
     <form action="/orders" method="post">
 
@@ -57,6 +60,7 @@
 
         <button type="submit" class="btn btn-primary">Submit order</button>
         <a href="/orders" class="btn btn-link">My orders</a>
+        <a href="/customers/new" class="btn btn-link">New here? Create a profile</a>
     </form>
     </#if>
 

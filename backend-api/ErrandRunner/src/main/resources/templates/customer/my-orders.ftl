@@ -10,11 +10,17 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0">My Orders</h2>
-        <a href="/orders/new<#if customer??>?customerId=${customer.customerId?c}</#if>" class="btn btn-primary">Place an order</a>
+        <div>
+            <a href="/customers/new" class="btn btn-outline-dark">Create a profile</a>
+            <a href="/orders/new<#if customer??>?customerId=${customer.customerId?c}</#if>" class="btn btn-primary">Place an order</a>
+        </div>
     </div>
 
     <#if success??>
         <div class="alert alert-success">${success}</div>
+    </#if>
+    <#if error??>
+        <div class="alert alert-danger">${error}</div>
     </#if>
 
     <form action="/orders" method="get" class="row g-2 mb-4">
@@ -30,7 +36,7 @@
     </form>
 
     <#if !customer??>
-        <p class="text-muted">Choose your account to see your orders.</p>
+        <p class="text-muted">Choose your account to see your orders, or <a href="/customers/new">create a profile</a>.</p>
     <#else>
 
         <#if (waitingForReview!0) gt 0>
@@ -47,12 +53,12 @@
         <table class="table align-middle">
             <thead>
             <tr>
-                <th>Title</th><th>Location</th><th>Category</th><th>Fee</th><th>Runner</th><th>Status</th><th>Review</th>
+                <th>Title</th><th>Location</th><th>Category</th><th>Fee</th><th>Runner</th><th>Status</th><th>Actions</th>
             </tr>
             </thead>
             <tbody>
             <#list rows as row>
-                <tr>
+                <tr <#if ((row.task.status)!"") == "Cancelled">class="text-muted"</#if>>
                     <td>${row.task.title}</td>
                     <td>${(row.task.location)!"-"}</td>
                     <td>${(row.task.category)!"-"}</td>
@@ -64,8 +70,13 @@
                             <a class="btn btn-sm btn-warning" href="/reviews/new?taskId=${row.task.taskId?c}">Leave a review</a>
                         <#elseif row.stars??>
                             <span title="${row.stars} out of 5"><#list 1..5 as i>${(i <= row.stars)?then("★","☆")}</#list></span>
-                        <#else>
-                            <span class="text-muted">-</span>
+                        </#if>
+                        <#if row.canChange>
+                            <a class="btn btn-sm btn-outline-primary" href="/orders/${row.task.taskId?c}/edit">Edit</a>
+                            <form action="/orders/${row.task.taskId?c}/cancel" method="post" class="d-inline"
+                                  onsubmit="return confirm('Cancel this order? You can place a new one any time.')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel order</button>
+                            </form>
                         </#if>
                     </td>
                 </tr>

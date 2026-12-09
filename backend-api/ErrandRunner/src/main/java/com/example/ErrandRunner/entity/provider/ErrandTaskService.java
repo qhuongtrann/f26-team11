@@ -12,6 +12,9 @@ import com.example.ErrandRunner.exception.InvalidRequestException;
 @Service
 public class ErrandTaskService {
 
+    public static final String OPEN = "Open";
+    public static final String CANCELLED = "Cancelled";
+
     private final ErrandTaskRepository taskRepository;
     private final ProviderRepository providerRepository;
     private final CustomerRepository customerRepository;
@@ -77,6 +80,11 @@ public class ErrandTaskService {
     {
         ErrandTask task = findById(taskId);
 
+        if (CANCELLED.equalsIgnoreCase(task.getStatus()))
+        {
+            throw new InvalidRequestException("This order was cancelled by the customer, so it can't be claimed.");
+        }
+
         Provider provider = providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundException(providerId));
 
@@ -105,6 +113,63 @@ public class ErrandTaskService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new CustomerNotFoundException(customerId));
 
+        ErrandTask task = new ErrandTask();
+        applyValidatedFields(task, title, description, category, location, feeText);
+        task.setStatus(OPEN);
+        task.setCustomer(customer);
+
+        return taskRepository.save(task);
+    }
+
+    // ---- US-4: Change or cancel an order -----------------------------------
+
+    /** Returns why this order can't be changed or cancelled, or null if it can. */
+    public String problemWithChanging(ErrandTask task)
+    {
+        String status = task.getStatus();
+        if (CANCELLED.equalsIgnoreCase(status))
+        {
+            return "This order has already been cancelled.";
+        }
+        if (!OPEN.equalsIgnoreCase(status))
+        {
+            return "This order is already " + (status == null ? "in progress" : status.toLowerCase())
+                    + ", so it can no longer be changed or cancelled. Only orders that no runner has claimed can.";
+        }
+        return null;
+    }
+
+    public ErrandTask updateOrder(Long taskId, String title, String description,
+                                  String category, String location, String feeText)
+    {
+        ErrandTask task = findById(taskId);
+        String problem = problemWithChanging(task);
+        if (problem != null)
+        {
+            throw new InvalidRequestException(problem);
+        }
+        applyValidatedFields(task, title, description, category, location, feeText);
+        return taskRepository.save(task);
+    }
+
+    /** Soft cancel: the row is kept (status "Cancelled") so there is a record of it. */
+    public ErrandTask cancelOrder(Long taskId)
+    {
+        ErrandTask task = findById(taskId);
+        String problem = problemWithChanging(task);
+        if (problem != null)
+        {
+            throw new InvalidRequestException(problem);
+        }
+        task.setStatus(CANCELLED);
+        return taskRepository.save(task);
+    }
+
+    // ---- shared validation ---------------------------------------------------
+
+    private void applyValidatedFields(ErrandTask task, String title, String description,
+                                      String category, String location, String feeText)
+    {
         title = clean(title);
         description = clean(description);
         category = clean(category);
@@ -141,16 +206,11 @@ public class ErrandTaskService {
             throw new InvalidRequestException("Fee is too large. Please enter 100,000 or less.");
         }
 
-        ErrandTask task = new ErrandTask();
         task.setTitle(title);
         task.setDescription(description);
         task.setCategory(category);
         task.setLocation(location);
         task.setFee(Math.round(fee * 100.0) / 100.0);
-        task.setStatus("Open");
-        task.setCustomer(customer);
-
-        return taskRepository.save(task);
     }
 
     private static String clean(String s)
