@@ -107,7 +107,8 @@
                         <#if task.status?upper_case == "OPEN">
 
                         <form action="/provider/task/${task.taskId}/claim"
-                              method="post">
+                              method="post"
+                              onsubmit="alert('Task successfully claimed! It has been removed from the open board.');">
 
                             <button type="submit"
                                     class="btn btn-primary btn-lg">
