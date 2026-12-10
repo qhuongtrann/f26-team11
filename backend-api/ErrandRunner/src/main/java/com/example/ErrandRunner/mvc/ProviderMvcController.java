@@ -1,10 +1,14 @@
 package com.example.ErrandRunner.mvc;
 
+import java.util.List;
+
 import com.example.ErrandRunner.entity.customer.PasswordHasher;
 import com.example.ErrandRunner.entity.provider.ErrandTask;
 import com.example.ErrandRunner.entity.provider.ErrandTaskService;
 import com.example.ErrandRunner.entity.provider.Provider;
 import com.example.ErrandRunner.entity.provider.ProviderService;
+import com.example.ErrandRunner.entity.review.Review;
+import com.example.ErrandRunner.repository.ReviewRepository;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -21,13 +25,16 @@ public class ProviderMvcController {
 
     private final ErrandTaskService taskService;
     private final ProviderService providerService;
+    private final ReviewRepository reviewRepository;
 
     public ProviderMvcController(
             ErrandTaskService taskService,
-            ProviderService providerService) {
+            ProviderService providerService,
+            ReviewRepository reviewRepository) {
 
         this.taskService = taskService;
         this.providerService = providerService;
+        this.reviewRepository = reviewRepository;
     }
 
     @GetMapping("/provider/register")
@@ -72,6 +79,33 @@ public class ProviderMvcController {
                 taskService.search(null, status));
 
         return "provider/runner-dashboard";
+    }
+
+    @GetMapping("/provider/profile")
+    public String runnerProfile(
+            @RequestParam(required = false) Long providerId,
+            HttpSession session,
+            Model model) {
+
+        Long targetId = providerId != null
+                ? providerId
+                : (Long) session.getAttribute("providerId");
+
+        if (targetId == null) {
+            return "redirect:/provider/login";
+        }
+
+        Provider provider = providerService.findById(targetId);
+        List<Review> reviews = reviewRepository.findByProvider_ProviderIdOrderByReviewIdDesc(targetId);
+        Double average = reviewRepository.averageStarsForProvider(targetId);
+
+        model.addAttribute("provider", provider);
+        model.addAttribute("reviews", reviews);
+        if (average != null) {
+            model.addAttribute("average", Math.round(average * 10.0) / 10.0);
+        }
+
+        return "provider/runner-profile";
     }
 
     @GetMapping("/provider/task/{id}")

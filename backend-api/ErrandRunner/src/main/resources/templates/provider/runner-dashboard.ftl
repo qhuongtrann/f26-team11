@@ -47,9 +47,16 @@
 
                     <#if provider??>
                     <li>
-                        <a href="/reviews/provider/${provider.providerId?c}"
+                        <a href="/provider/profile"
                            class="nav-link">
-                            My Reviews
+                            Profile &amp; Reviews
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="/logout"
+                           class="btn btn-sm btn-outline-danger rounded-1">
+                            Log Out
                         </a>
                     </li>
                     </#if>
