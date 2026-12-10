@@ -57,7 +57,13 @@ public class ProviderMvcController {
     @GetMapping("/provider/dashboard")
     public String dashboard(
             @RequestParam(required = false) String status,
+            HttpSession session,
             Model model) {
+
+        Long providerId = (Long) session.getAttribute("providerId");
+        if (providerId != null) {
+            model.addAttribute("provider", providerService.findById(providerId));
+        }
 
         model.addAttribute(
                 "tasks",
@@ -125,14 +131,21 @@ public class ProviderMvcController {
 
     @PostMapping("/provider/task/{id}/complete")
     public String completeTask(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @RequestParam(required = false) String orderStatus,
+            @RequestParam(required = false) String proofNotes) {
 
         ErrandTask task =
                 taskService.findById(id);
 
-        task.setStatus("COMPLETED");
+        if (proofNotes == null || proofNotes.trim().isEmpty()) {
+            return "redirect:/provider/claimed";
+        }
 
-        taskService.update(id, task);
+        if (orderStatus == null || "Completed".equalsIgnoreCase(orderStatus)) {
+            task.setStatus("COMPLETED");
+            taskService.update(id, task);
+        }
 
         return "redirect:/provider/claimed";
     }

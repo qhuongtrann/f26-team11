@@ -45,6 +45,15 @@
                         </a>
                     </li>
 
+                    <#if provider??>
+                    <li>
+                        <a href="/reviews/provider/${provider.providerId?c}"
+                           class="nav-link">
+                            My Reviews
+                        </a>
+                    </li>
+                    </#if>
+
                 </ul>
             </div>
 
