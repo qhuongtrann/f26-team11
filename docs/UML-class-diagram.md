@@ -1,10 +1,3 @@
-# UML Class Diagram (final)
-
-GitHub renders the diagrams below. To export an image for the SRS, paste the code at https://mermaid.live.
-
-## Domain model
-
-```mermaid
 classDiagram
     class Customer {
         -Long customerId
@@ -37,17 +30,6 @@ classDiagram
         -String comment
     }
 
-    Customer "1" --> "0..*" ErrandTask : places
-    Provider "0..1" <-- "0..*" ErrandTask : claims
-    Review "0..1" --> "1" ErrandTask : reviews
-    Review "0..*" --> "1" Customer : written by
-    Review "0..*" --> "1" Provider : about
-```
-
-## Application layers (Customer actor)
-
-```mermaid
-classDiagram
     class CustomerPageController {
         +showForm()
         +register()
@@ -65,10 +47,33 @@ classDiagram
         +createReview()
         +runnerReviews()
     }
+    class ProviderMvcController {
+        +registerPage()
+        +registerProvider()
+        +dashboard()
+        +runnerProfile()
+        +taskDetails()
+        +claimTask()
+        +claimedTasks()
+        +completeTask()
+        +cancelTask()
+        +loginPage()
+        +login()
+        +logout()
+    }
+    class CustomerController
+    class ProviderController
+    class ErrandTaskController
+
     class CustomerService {
         +register()
         +findAll()
         +findById()
+    }
+    class ProviderService {
+        +create()
+        +findById()
+        +findByEmail()
     }
     class ErrandTaskService {
         +placeOrder()
@@ -77,6 +82,10 @@ classDiagram
         +cancelOrder()
         +problemWithChanging()
         +claimTask()
+        +search()
+        +findById()
+        +findTasksByProvider()
+        +update()
     }
     class ReviewService {
         +create()
@@ -86,12 +95,19 @@ classDiagram
         +hash()
         +matches()
     }
+
     class CustomerRepository
+    class ProviderRepository
     class ErrandTaskRepository
     class ReviewRepository
-    class ProviderRepository
     class InvalidRequestException
     class UiExceptionHandler
+
+    Customer "1" --> "0..*" ErrandTask : places
+    Provider "0..1" <-- "0..*" ErrandTask : claims
+    Review "0..1" --> "1" ErrandTask : reviews
+    Review "0..*" --> "1" Customer : written by
+    Review "0..*" --> "1" Provider : about
 
     CustomerPageController --> CustomerService
     OrderPageController --> ErrandTaskService
@@ -99,15 +115,23 @@ classDiagram
     OrderPageController --> ReviewRepository
     ReviewController --> ReviewService
     ReviewController --> ErrandTaskService
+    ReviewController --> ProviderService
+    ReviewController --> ReviewRepository
+
+    ProviderMvcController --> ProviderService
+    ProviderMvcController --> ErrandTaskService
+    ProviderMvcController --> ReviewRepository
+    ProviderMvcController --> PasswordHasher
+
     CustomerService --> CustomerRepository
     CustomerService --> PasswordHasher
+    ProviderService --> ProviderRepository
+    ProviderService --> PasswordHasher
     ErrandTaskService --> ErrandTaskRepository
     ErrandTaskService --> CustomerRepository
     ErrandTaskService --> ProviderRepository
     ReviewService --> ReviewRepository
     ReviewService --> ErrandTaskRepository
     ReviewService --> ProviderRepository
-    UiExceptionHandler ..> InvalidRequestException : handles
-```
 
-*Runner-side controllers and REST controllers (`CustomerController`, `ProviderController`, `ErrandTaskController`) follow the same controller, service, repository pattern. Teammates: add any classes you created.*
+    UiExceptionHandler ..> InvalidRequestException : handles

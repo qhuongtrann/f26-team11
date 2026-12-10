@@ -129,3 +129,51 @@
 * **Setup:** An `Open` order.
 * **Steps:** Click **Cancel order**.
 * **Expected Outcome:** A confirmation box appears. Choosing Cancel in that box leaves the order unchanged.
+
+
+| Runner | US-5 Register & log in | `/provider/register`, `/provider/login`, `/logout` |
+| Runner | US-6 Browse & claim open errands | `/provider/dashboard`, `/provider/task/ID`, `/provider/claimed` |
+| Runner | US-7 Complete with proof notes or release | `/provider/claimed` |
+| Runner | US-8 View profile & customer reviews | `/provider/profile`, `/reviews/provider/PROVIDER_ID` |
+
+### Scenario F5: US-5 Runner registration, login, session persistence, and logout
+- **Setup:** App running with Neon connected. No runner with `runner.test@example.com` exists.
+- **Steps:**
+  1. Open `/provider/register`, fill in name, `runner.test@example.com`, password `RunnerPass123`, and age, then submit.
+  2. Click **Log Out** (`/logout`), then log back in at `/provider/login` with `runner.test@example.com` and `RunnerPass123`.
+  3. Navigate to `/provider/login` while still logged in.
+  4. In Neon run `SELECT provider_id, name, email, rating FROM providers WHERE email = 'runner.test@example.com';`.
+- **Expected Outcome:**
+  - Step 1 creates the runner with `rating = 0.0` and redirects to `/provider/dashboard` with **Profile & Reviews** and **Log Out** visible.
+  - Step 2 logs in successfully and lands on `/provider/dashboard`.
+  - Step 3 redirects automatically to `/provider/dashboard` because the session is still active.
+  - Step 4 confirms the runner row is persisted in Neon.
+
+### Scenario F6: US-6 Browse and claim an open errand
+- **Setup:** A runner is logged in and at least one `OPEN` task exists.
+- **Steps:**
+  1. Open `/provider/dashboard` and click **View Details** on an `OPEN` task.
+  2. Click **Claim Task** (`POST /provider/task/{id}/claim`).
+  3. Check `/provider/claimed` and run `SELECT task_id, status, provider_id FROM tasks WHERE task_id = <id>;` in Neon.
+- **Expected Outcome:**
+  - Step 2 redirects to `/provider/claimed`.
+  - Step 3 shows the task listed under **My Claimed Tasks** with `status = 'CLAIMED'` and `provider_id` matching the runner in Neon.
+
+### Scenario F7: US-7 Complete claimed errand with proof notes or cancel back to open
+- **Setup:** A runner has a `CLAIMED` task on `/provider/claimed`.
+- **Steps:**
+  1. On `/provider/claimed`, leave proof notes blank/whitespace and click complete.
+  2. Enter valid proof notes (e.g., `"Left groceries on front porch"`) and submit complete.
+  3. On a second claimed task, click cancel (`POST /provider/task/{id}/cancel`).
+  4. Verify task statuses in Neon (`SELECT task_id, status, provider_id FROM tasks;`).
+- **Expected Outcome:**
+  - Step 1 does not mark the task `COMPLETED`.
+  - Step 2 updates the first task to `COMPLETED` on `/provider/claimed` and in Neon.
+  - Step 3 returns the second task to `OPEN` with `provider_id = NULL` and redirects to `/provider/dashboard`.
+
+### Scenario F8: US-8 View runner profile and reviews
+- **Setup:** A runner has completed a task and received a customer review.
+- **Steps:**
+  1. Click **Profile & Reviews** (`/provider/profile`) and also visit `/reviews/provider/PROVIDER_ID`.
+- **Expected Outcome:**
+  - Both pages load without error and display the runner's details, updated average star rating, and submitted customer review(s).
