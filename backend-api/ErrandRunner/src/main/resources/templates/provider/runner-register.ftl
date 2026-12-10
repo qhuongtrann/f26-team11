@@ -7,17 +7,19 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="/css/vendor.css">
+    <link rel="stylesheet" type="text/css" href="/styles.css">
 </head>
 
 <body class="bg-light">
 
 <header>
     <div class="container-fluid">
-        <div class="row py-3 border-bottom bg-white">
+        <div class="row py-3 border-bottom bg-white align-items-center">
 
             <div class="col-md-6">
                 <a href="/" class="text-decoration-none">
-                    <h2 class="text-success fw-bold mb-0">
+                    <h2 class="text-primary fw-bold mb-0">
                         ErrandRunner
                     </h2>
                 </a>
@@ -101,7 +103,7 @@
                             </div>
 
                             <button type="submit"
-                                    class="btn btn-success w-100">
+                                    class="btn btn-primary w-100">
                                 Register Account
                             </button>
 
