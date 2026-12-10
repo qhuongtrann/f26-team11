@@ -101,5 +101,88 @@ public class ErrandTaskService {
     {
         return taskRepository.findByProviderProviderId(providerId);
     }
+
+    public void placeOrder(
+        Long customerId,
+        String title,
+        String description,
+        String category,
+        String location,
+        String fee)
+{
+    Customer customer = customerRepository.findById(customerId)
+            .orElseThrow(() ->
+                    new CustomerNotFoundException(customerId));
+
+    ErrandTask task = new ErrandTask();
+
+    task.setCustomer(customer);
+    task.setTitle(title);
+    task.setDescription(description);
+    task.setCategory(category);
+    task.setLocation(location);
+
+    if (fee != null && !fee.isBlank()) {
+        task.setFee(Double.valueOf(fee));
+    }
+
+    task.setStatus("OPEN");
+
+    taskRepository.save(task);
+}
+
+public List<ErrandTask> findByCustomer(Long customerId)
+{
+    return taskRepository
+            .findByCustomer_CustomerIdOrderByTaskIdDesc(
+                    customerId);
+}
+
+public String problemWithChanging(ErrandTask task)
+{
+    if ("CLAIMED".equalsIgnoreCase(task.getStatus()))
+    {
+        return "Task already claimed";
+    }
+
+    if ("COMPLETED".equalsIgnoreCase(task.getStatus()))
+    {
+        return "Task already completed";
+    }
+
+    return null;
+}
+
+public void updateOrder(
+        Long taskId,
+        String title,
+        String description,
+        String category,
+        String location,
+        String fee)
+{
+    ErrandTask task = findById(taskId);
+
+    task.setTitle(title);
+    task.setDescription(description);
+    task.setCategory(category);
+    task.setLocation(location);
+
+    if (fee != null && !fee.isBlank())
+    {
+        task.setFee(Double.valueOf(fee));
+    }
+
+    taskRepository.save(task);
+}
+
+public void cancelOrder(Long taskId)
+{
+    ErrandTask task = findById(taskId);
+
+    task.setStatus("CANCELLED");
+
+    taskRepository.save(task);
+}
     
 }
