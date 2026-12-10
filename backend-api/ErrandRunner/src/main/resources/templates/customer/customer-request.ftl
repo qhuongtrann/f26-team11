@@ -1,7 +1,8 @@
+<#ftl output_format="HTML">
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>ErrandRunner - Post an Errand</title>
+    <title>Place an Order - ErrandRunner</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,8 +39,14 @@
               <li class="nav-item">
                 <a href="/" class="nav-link">Home</a>
               </li>
+              <li class="nav-item">
+                <a href="/customer/request" class="nav-link">Post Task</a>
+              </li>
               <li class="nav-item active">
-                <a href="/customer/request" class="nav-link text-primary">Post Task</a>
+                <a href="/orders/new" class="nav-link text-primary">Place Order</a>
+              </li>
+              <li class="nav-item">
+                <a href="/orders" class="nav-link">My Orders</a>
               </li>
             </ul>
           </div>
@@ -54,58 +61,78 @@
         <div class="row justify-content-center">
           <div class="col-md-6 bg-white p-5 border border-dark-subtle">
 
-            <h2 class="section-title mb-3">Request a Local Errand</h2>
-            <p class="text-muted mb-4">Fill out the details below to post an errand for nearby runners to complete.</p>
+            <h2 class="section-title mb-3">Place an Order</h2>
+            <p class="text-muted mb-4">Tell us what you need done and a runner can claim it.</p>
 
-            <form action="/tasks/create" method="post" onsubmit="alert('Errand posted successfully! Redirecting to Home.');">
+            <#if success??>
+              <div class="alert alert-success">${success}</div>
+            </#if>
+
+            <#if error??>
+              <div class="alert alert-danger">${error}</div>
+            </#if>
+
+            <form action="/orders" method="post">
 
               <!-- Customer Name -->
               <div class="mb-3">
-                <label for="customerName" class="form-label fw-bold">Your Name</label>
-                <input type="text" class="form-control rounded-0" id="customerName" name="customerName" required placeholder="Enter your full name">
+                <label for="customerId" class="form-label fw-bold">Your Name</label>
+                <select class="form-select rounded-0" id="customerId" name="customerId" required>
+                  <option value="" disabled <#if !(selectedCustomerId?? || customer??)>selected</#if>>Select your profile</option>
+                  <#if customers??>
+                    <#list customers as c>
+                      <option value="${c.customerId?c}"
+                        <#if (selectedCustomerId?? && selectedCustomerId == c.customerId) || (customer?? && customer.customerId == c.customerId)>selected</#if>>
+                        ${c.name} (${c.email})
+                      </option>
+                    </#list>
+                  </#if>
+                </select>
               </div>
 
               <!-- Task Title -->
               <div class="mb-3">
                 <label for="taskTitle" class="form-label fw-bold">Task Title</label>
-                <input type="text" class="form-control rounded-0" id="taskTitle" name="title" required placeholder="e.g. Weekly Grocery Delivery">
+                <input type="text" class="form-control rounded-0" id="taskTitle" name="title" value="${title!''}" required placeholder="e.g. Weekly Grocery Delivery">
               </div>
 
               <!-- Category Dropdown -->
               <div class="mb-3">
                 <label for="taskCategory" class="form-label fw-bold">Category</label>
                 <select class="form-select rounded-0" id="taskCategory" name="category" required>
-                  <option value="" selected disabled>Select a category</option>
-                  <option value="Groceries & Shopping">Groceries &amp; Shopping</option>
-                  <option value="Yard Work & Outdoor Chores">Yard Work &amp; Outdoor Chores</option>
-                  <option value="Pet Care">Pet Care</option>
-                  <option value="Delivery & Transport">Delivery &amp; Transport</option>
-                  <option value="Home Assistance & Organizing">Home Assistance &amp; Organizing</option>
-                  <option value="Custom Tasks">Custom Tasks</option>
+                  <option value="" disabled <#if !(category?? && category?has_content)>selected</#if>>Select a category</option>
+                  <option value="Groceries &amp; Shopping" <#if category?? && category == "Groceries & Shopping">selected</#if>>Groceries &amp; Shopping</option>
+                  <option value="Yard Work &amp; Outdoor Chores" <#if category?? && category == "Yard Work & Outdoor Chores">selected</#if>>Yard Work &amp; Outdoor Chores</option>
+                  <option value="Pet Care" <#if category?? && category == "Pet Care">selected</#if>>Pet Care</option>
+                  <option value="Delivery &amp; Transport" <#if category?? && category == "Delivery & Transport">selected</#if>>Delivery &amp; Transport</option>
+                  <option value="Home Assistance &amp; Organizing" <#if category?? && category == "Home Assistance & Organizing">selected</#if>>Home Assistance &amp; Organizing</option>
+                  <option value="Custom Tasks" <#if category?? && category == "Custom Tasks">selected</#if>>Custom Tasks</option>
                 </select>
               </div>
 
               <!-- Errand Description -->
               <div class="mb-3">
                 <label for="errandDescription" class="form-label fw-bold">Errand Description</label>
-                <textarea class="form-control rounded-0" id="errandDescription" name="description" rows="3" required placeholder="Describe the errand you need done"></textarea>
+                <textarea class="form-control rounded-0" id="errandDescription" name="description" rows="3" required placeholder="Describe the errand you need done">${description!''}</textarea>
               </div>
 
               <!-- City -->
               <div class="mb-3">
                 <label for="city" class="form-label fw-bold">City</label>
-                <input type="text" class="form-control rounded-0" id="city" name="location" required placeholder="e.g. Greensboro, NC">
+                <input type="text" class="form-control rounded-0" id="city" name="location" value="${location!''}" required placeholder="e.g. Greensboro, NC">
               </div>
 
               <!-- Payout -->
               <div class="mb-3">
                 <label for="payout" class="form-label fw-bold">Payout Offered ($)</label>
-                <input type="number" step="0.01" class="form-control rounded-0" id="payout" name="fee" required placeholder="Enter the payout amount">
+                <input type="number" step="0.01" class="form-control rounded-0" id="payout" name="fee" value="${fee!''}" required placeholder="Enter the payout amount">
               </div>
 
-              <!-- Submit -->
-              <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-primary rounded-1 py-3 text-uppercase fs-7">Submit Errand</button>
+              <!-- Submit & Navigation Buttons -->
+              <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                <button type="submit" class="btn btn-primary rounded-1 py-2 px-4 text-uppercase fs-7">Submit Order</button>
+                <a href="/orders<#if selectedCustomerId??>?customerId=${selectedCustomerId?c}<#elseif customer??>?customerId=${customer.customerId?c}</#if>" class="btn btn-outline-secondary rounded-1 py-2 px-3 text-uppercase fs-7">My Orders</a>
+                <a href="/customers/new" class="btn btn-outline-secondary rounded-1 py-2 px-3 text-uppercase fs-7">New Here? Create a Profile</a>
               </div>
 
             </form>
