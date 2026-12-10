@@ -1,5 +1,6 @@
 package com.example.ErrandRunner.mvc;
 
+import com.example.ErrandRunner.entity.customer.PasswordHasher;
 import com.example.ErrandRunner.entity.provider.ErrandTask;
 import com.example.ErrandRunner.entity.provider.ErrandTaskService;
 import com.example.ErrandRunner.entity.provider.Provider;
@@ -43,6 +44,7 @@ public class ProviderMvcController {
             HttpSession session) {
 
         provider.setRating(0.0);
+        provider.setPassword(PasswordHasher.hash(provider.getPassword()));
 
         Provider savedProvider =
                 providerService.create(provider);
@@ -185,7 +187,10 @@ public class ProviderMvcController {
 
             Provider provider = providerService.findByEmail(email);
 
-            if (!provider.getPassword().equals(password)) 
+            boolean passwordOk = PasswordHasher.matches(password, provider.getPassword())
+                    || password.equals(provider.getPassword());
+
+            if (!passwordOk) 
                 {
 
                     model.addAttribute("error","Invalid password");
