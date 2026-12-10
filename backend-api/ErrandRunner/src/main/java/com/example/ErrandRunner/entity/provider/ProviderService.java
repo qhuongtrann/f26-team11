@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.example.ErrandRunner.entity.customer.PasswordHasher;
+
 @Service
 public class ProviderService {
 
@@ -27,6 +29,9 @@ public class ProviderService {
 
     public Provider create(Provider provider) 
     {
+        if (provider.getPassword() != null && !provider.getPassword().startsWith("pbkdf2$")) {
+            provider.setPassword(PasswordHasher.hash(provider.getPassword()));
+        }
         return repository.save(provider);
     }
 
@@ -37,7 +42,12 @@ public class ProviderService {
 
         existing.setName(updated.getName());
         existing.setEmail(updated.getEmail());
-        existing.setPassword(updated.getPassword());
+        if (updated.getPassword() != null && !updated.getPassword().isBlank()) {
+            String rawOrHashed = updated.getPassword().startsWith("pbkdf2$")
+                    ? updated.getPassword()
+                    : PasswordHasher.hash(updated.getPassword());
+            existing.setPassword(rawOrHashed);
+        }
         existing.setAge(updated.getAge());
         existing.setRating(updated.getRating());
 
