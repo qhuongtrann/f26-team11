@@ -38,7 +38,11 @@ public class ProviderMvcController {
     }
 
     @GetMapping("/provider/register")
-    public String registerPage(Model model) {
+    public String registerPage(HttpSession session, Model model) {
+
+        if (session.getAttribute("providerId") != null) {
+            return "redirect:/provider/dashboard";
+        }
 
         model.addAttribute("provider", new Provider());
 
@@ -203,7 +207,11 @@ public class ProviderMvcController {
     }
 
     @GetMapping("/provider/login")
-    public String loginPage() {
+    public String loginPage(HttpSession session) {
+
+        if (session.getAttribute("providerId") != null) {
+            return "redirect:/provider/dashboard";
+        }
 
         return "provider/login";
     }
