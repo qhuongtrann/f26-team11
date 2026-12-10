@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.bind.annotation.ResponseBody;
-
 
 import com.example.ErrandRunner.entity.provider.ErrandTask;
 import com.example.ErrandRunner.entity.provider.ErrandTaskService;
@@ -44,15 +42,12 @@ public class ReviewController {
 
     @GetMapping("/new")
     public String showReviewForm(@RequestParam Long taskId, Model model) {
-        ErrandTask task = taskService.findById(taskId); // unknown id -> 404 page
+        ErrandTask task = taskService.findById(taskId);
         model.addAttribute("task", task);
+        model.addAttribute("taskId", taskId);
         model.addAttribute("blocked", reviewService.problemWith(task));
-        return "customer/review-form";
+        return "review";
     }
-@ResponseBody
-public String showReviewForm() {
-    return "REVIEW CONTROLLER WORKS";
-}
 
     @PostMapping("/create")
     public String createReview(@RequestParam Long taskId,
@@ -68,18 +63,19 @@ public String showReviewForm() {
         } catch (InvalidRequestException e) {
             ErrandTask task = taskService.findById(taskId);
             model.addAttribute("task", task);
+            model.addAttribute("taskId", taskId);
             model.addAttribute("blocked", reviewService.problemWith(task));
             model.addAttribute("error", e.getMessage());
             model.addAttribute("stars", stars);
             model.addAttribute("comment", comment == null ? "" : comment);
-            return "customer/review-form";
+            return "review";
         }
     }
 
     /** What a runner has been told by customers (real data from the reviews table). */
     @GetMapping("/provider/{providerId}")
     public String runnerReviews(@PathVariable Long providerId, Model model) {
-        Provider provider = providerService.findById(providerId); // unknown id -> 404 page
+        Provider provider = providerService.findById(providerId);
         List<Review> reviews = reviewRepository.findByProvider_ProviderIdOrderByReviewIdDesc(providerId);
         Double average = reviewRepository.averageStarsForProvider(providerId);
         model.addAttribute("provider", provider);
